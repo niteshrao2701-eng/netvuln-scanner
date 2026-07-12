@@ -5,6 +5,7 @@ Builds a professional vulnerability scan report as a downloadable PDF.
 
 import io
 from datetime import datetime
+from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -12,6 +13,18 @@ from reportlab.lib.units import inch
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 )
+
+
+def _safe(text) -> str:
+    """
+    Escape text for safe use inside a reportlab Paragraph (which parses a
+    small XML/HTML-like markup). Without this, banners or CVE summaries
+    containing '<', '>', or '&' (common in real-world scan data) will break
+    PDF generation.
+    """
+    if text is None:
+        return ""
+    return xml_escape(str(text))
 
 SEVERITY_COLORS = {
     "CRITICAL": colors.HexColor("#7f1d1d"),
@@ -58,8 +71,8 @@ def generate_report(scan_data: dict) -> bytes:
     # --- Summary Table ---
     open_ports = scan_data.get("open_ports", [])
     summary_data = [
-        ["Target", scan_data.get("target", "-")],
-        ["Resolved IP", scan_data.get("resolved_ip", "-")],
+        ["Target", _safe(scan_data.get("target", "-"))],
+        ["Resolved IP", _safe(scan_data.get("resolved_ip", "-"))],
         ["Ports Scanned", str(scan_data.get("scanned_ports", "-"))],
         ["Open Ports Found", str(len(open_ports))],
         ["Scan Duration", f"{scan_data.get('duration_seconds', '-')} sec"],
@@ -85,8 +98,8 @@ def generate_report(scan_data: dict) -> bytes:
 
         for entry in open_ports:
             port = entry.get("port")
-            service = entry.get("service", "unknown")
-            banner = entry.get("banner", "") or "No banner retrieved"
+            service = _safe(entry.get("service", "unknown"))
+            banner = _safe(entry.get("banner", "") or "No banner retrieved")
             vuln = entry.get("vulnerabilities", {})
             offline_hint = vuln.get("offline_hint")
             cves = vuln.get("cves", [])
@@ -97,7 +110,7 @@ def generate_report(scan_data: dict) -> bytes:
 
             if offline_hint:
                 story.append(Paragraph(
-                    f"<b>Risk Note:</b> {offline_hint}", styles["Normal"]
+                    f"<b>Risk Note:</b> {_safe(offline_hint)}", styles["Normal"]
                 ))
                 story.append(Spacer(1, 4))
 
@@ -105,9 +118,9 @@ def generate_report(scan_data: dict) -> bytes:
                 cve_rows = [["CVE ID", "Severity", "Summary"]]
                 for c in cves:
                     cve_rows.append([
-                        c.get("id", "-"),
-                        c.get("severity", "N/A"),
-                        Paragraph(c.get("summary", "") or "-", styles["Normal"])
+                        _safe(c.get("id", "-")),
+                        _safe(c.get("severity", "N/A")),
+                        Paragraph(_safe(c.get("summary", "") or "-"), styles["Normal"])
                     ])
                 cve_table = Table(cve_rows, colWidths=[1.3 * inch, 1 * inch, 3.5 * inch])
                 cve_table.setStyle(TableStyle([

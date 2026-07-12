@@ -134,7 +134,10 @@ reportBtn.addEventListener("click", async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scan_data: lastScanData })
     });
-    if (!resp.ok) throw new Error("Report generation failed.");
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.error || "Report generation failed.");
+    }
     const blob = await resp.blob();
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -84,7 +84,12 @@ def api_report():
     if not scan_data:
         return jsonify({"error": "No scan data available. Run a scan first."}), 400
 
-    pdf_bytes = generate_report(scan_data)
+    try:
+        pdf_bytes = generate_report(scan_data)
+    except Exception as exc:
+        app.logger.exception("PDF report generation failed")
+        return jsonify({"error": f"Report generation failed: {exc}"}), 500
+
     filename = f"vuln_scan_{scan_data.get('target', 'report').replace('.', '_')}.pdf"
 
     return send_file(
