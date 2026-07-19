@@ -64,11 +64,8 @@ function renderResults(data) {
             <span class="cve-summary">${escapeHtml(c.summary || "")}</span>
           </div>
         `).join("") + `</div>`;
-<<<<<<< HEAD
       } else if (vulns.note) {
         cveHtml += `<p class="no-ports" style="margin-top:8px;">${escapeHtml(vulns.note)}</p>`;
-=======
->>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
       }
 
       card.innerHTML = `
