@@ -134,8 +134,15 @@ def generate_report(scan_data: dict) -> bytes:
                 ]))
                 story.append(cve_table)
             else:
+<<<<<<< HEAD
                 note_text = vuln.get("note") or "No specific CVEs matched via live NVD lookup for this banner."
                 story.append(Paragraph(_safe(note_text), styles["SmallGrey"]))
+=======
+                story.append(Paragraph(
+                    "No specific CVEs matched via live NVD lookup for this banner.",
+                    styles["SmallGrey"]
+                ))
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
 
             story.append(Spacer(1, 16))
 

@@ -29,6 +29,7 @@ KNOWN_RISKY_SERVICES = {
 }
 
 
+<<<<<<< HEAD
 # Service names that are too generic on their own to produce a meaningful,
 # targeted CVE search (searching NVD for just "http" or "https" returns old,
 # unrelated results for every target). We only search NVD when we can pair
@@ -48,18 +49,23 @@ SOFTWARE_NAME_PATTERN = re.compile(
 )
 
 
+=======
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
 def _extract_version(banner: str) -> str:
     """Try to pull a version-looking token out of a banner string."""
     match = re.search(r"(\d+\.\d+(\.\d+)?)", banner or "")
     return match.group(1) if match else ""
 
 
+<<<<<<< HEAD
 def _extract_software_name(banner: str) -> str:
     """Try to identify a specific software name mentioned in the banner."""
     match = SOFTWARE_NAME_PATTERN.search(banner or "")
     return match.group(1) if match else ""
 
 
+=======
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
 def _query_nvd(keyword: str) -> list[dict]:
     """Query the NVD CVE API for a keyword. Returns a list of simplified CVE dicts."""
     if not keyword:
@@ -101,11 +107,15 @@ def check_service(port: int, service: str, banner: str) -> dict:
     Given an open port's service name and banner, return a dict containing:
       - offline_hint: a static known-risk note (if any)
       - cves: list of CVEs found via live NVD lookup (best-effort)
+<<<<<<< HEAD
       - note: explains why no CVE search was performed, if applicable
+=======
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
     """
     offline_hint = KNOWN_RISKY_SERVICES.get(port)
 
     version = _extract_version(banner)
+<<<<<<< HEAD
     software = _extract_software_name(banner)
 
     # Only build a query when we have something specific enough to be
@@ -134,6 +144,17 @@ def check_service(port: int, service: str, banner: str) -> dict:
         "offline_hint": offline_hint,
         "cves": cves,
         "note": note
+=======
+    keyword = f"{service} {version}".strip() if version else service
+    cves = _query_nvd(keyword) if service and service != "unknown" else []
+
+    # Be polite to the public NVD API (unauthenticated rate limit ~5 req/30s)
+    time.sleep(0.3 if NVD_API_KEY else 1.2)
+
+    return {
+        "offline_hint": offline_hint,
+        "cves": cves
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
     }
 
 

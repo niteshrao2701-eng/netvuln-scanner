@@ -8,3 +8,8 @@ venv/
 *.log
 instance/
 .pytest_cache/
+<<<<<<< HEAD
+=======
+venv/
+__pycache__/
+>>>>>>> 469d7f64ffa615002824d1dffcff49d997ce5e95
